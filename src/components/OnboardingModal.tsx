@@ -1,8 +1,10 @@
+"use client";
+
 import { useState } from "react";
 import { X, Loader2, ArrowRight } from "lucide-react";
 import { createFreelancerProfile } from "@/app/actions/freelancers";
 
-export function OnboardingModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
+export function OnboardingModal({ isOpen, onClose, onSuccess }: { isOpen: boolean, onClose: () => void, onSuccess?: () => void }) {
   const [step, setStep] = useState(1);
   const [niche, setNiche] = useState("");
   const [bio, setBio] = useState("");
@@ -35,6 +37,7 @@ export function OnboardingModal({ isOpen, onClose }: { isOpen: boolean, onClose:
         setPortfolioLink("");
         setError(null);
         setStep(1);
+        if (onSuccess) onSuccess();
         onClose();
       }
     } catch (err: any) {

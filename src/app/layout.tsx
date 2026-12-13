@@ -5,8 +5,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "WRKZ — Work that finds you | Verified freelance marketplace India",
-  description: "Verified freelancers in video editing, AI, design. Escrow UPI payout in 30s. AI matches top 5, no spam.",
+  title: "WRKZ — Verified India & International Work Hub + Escrow",
+  description: "Daily live-checked real earning opportunities separated for India (INR/UPI) & International (USD), with real users, requirements, process & Escrow protection.",
 };
 
 export default function RootLayout({

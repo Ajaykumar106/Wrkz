@@ -5,7 +5,7 @@ import { X, Upload, Loader2, ImagePlus, Send } from "lucide-react";
 
 import { createJobPost } from "@/app/actions/jobs";
 
-export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
+export function CreatePostModal({ isOpen, onClose, onSuccess }: { isOpen: boolean, onClose: () => void, onSuccess?: () => void }) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [niche, setNiche] = useState("Video Editing");
@@ -65,6 +65,7 @@ export function CreatePostModal({ isOpen, onClose }: { isOpen: boolean, onClose:
       setImagePreview(null);
       setImageFile(null);
       setError(null);
+      if (onSuccess) onSuccess();
       onClose();
     }
   }

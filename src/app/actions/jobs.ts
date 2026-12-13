@@ -6,34 +6,30 @@ import { revalidatePath } from 'next/cache'
 
 export async function createJobPost(formData: FormData) {
   const supabase = await createClient()
-  
-  // 1. Authenticate user
+
   const { data: { user }, error: authError } = await supabase.auth.getUser()
   if (authError || !user) {
-    return { error: 'You must be logged in to post a job.' }
+    return { error: 'Please sign in first to publish a job post.' }
   }
 
-  const title = formData.get('title') as string
-  const description = formData.get('description') as string
-  const niche = formData.get('niche') as string
-  const budgetStr = formData.get('budget') as string
+  const title = (formData.get('title') as string || '').trim()
+  const description = (formData.get('description') as string || '').trim()
+  const niche = (formData.get('niche') as string || '').trim()
+  const budgetStr = (formData.get('budget') as string || '').trim()
   const budget = parseInt(budgetStr, 10)
   const image = formData.get('image') as File | null
 
-  if (!title || !description || !niche || !budgetStr) {
-    return { error: 'Missing required fields.' }
+  if (!title || !description || !niche || isNaN(budget)) {
+    return { error: 'Missing or invalid required fields.' }
   }
 
-  // 2. Upload image to Supabase Storage if provided
   let imageUrl = null
   if (image && image.size > 0) {
-    // Generate a unique filename
     const fileExt = image.name.split('.').pop()
     const fileName = `${user.id}-${Math.random().toString(36).substring(2, 15)}.${fileExt}`
-    
-    // Upload
-    const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('post_images') // Requires a public bucket named 'post_images'
+
+    const { error: uploadError } = await supabase.storage
+      .from('post_images')
       .upload(fileName, image, {
         cacheControl: '3600',
         upsert: false
@@ -41,45 +37,59 @@ export async function createJobPost(formData: FormData) {
 
     if (uploadError) {
       console.error('Image upload failed:', uploadError)
-      return { error: 'Failed to upload image. Make sure the post_images bucket exists and is public.' }
+      return { error: 'Failed to upload image. Ensure the post_images storage bucket exists and is public.' }
     }
 
-    // Get public URL
     const { data: { publicUrl } } = supabase.storage
       .from('post_images')
       .getPublicUrl(fileName)
-      
+
     imageUrl = publicUrl
   }
 
   try {
-    // 3. Generate AI Embedding for the job description to match with freelancers
+    try {
+      await supabase.from('users').upsert(
+        {
+          id: user.id,
+          email: user.email,
+          name: user.user_metadata?.full_name || user.email?.split('@')[0] || 'WRKZ Client'
+        },
+        { onConflict: 'id' }
+      )
+    } catch {
+      // Ignore if DB trigger already handles public.users
+    }
+
     const textToEmbed = `Job Title: ${title}\nNiche: ${niche}\nDescription: ${description}`
     const embedding = await generateEmbedding(textToEmbed)
 
-    // 4. Insert into Supabase `posts` table
+    const payload: Record<string, any> = {
+      client_id: user.id,
+      title,
+      description,
+      niche,
+      budget,
+      images: imageUrl ? [imageUrl] : [],
+    }
+    if (embedding) {
+      payload.embedding = embedding
+    }
+
     const { error: insertError } = await supabase
       .from('posts')
-      .insert({
-        client_id: user.id,
-        title,
-        description,
-        niche,
-        budget,
-        images: imageUrl ? [imageUrl] : [],
-        embedding // Vector column
-      })
+      .insert(payload)
 
     if (insertError) {
       console.error('Database insert failed:', insertError)
       return { error: `Database error: ${insertError.message}` }
     }
 
-    // Refresh the feed
     revalidatePath('/', 'page')
-    
+    revalidatePath('/profile')
+
     return { success: true }
-    
+
   } catch (err: any) {
     console.error('Job creation failed:', err)
     return { error: err.message || 'An unexpected error occurred.' }
