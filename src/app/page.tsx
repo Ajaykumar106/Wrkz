@@ -24,10 +24,11 @@ import {
   Wallet,
   Users,
   Globe,
-  ExternalLink,
   ArrowRight,
-  Sparkles,
   LogIn,
+  Lock,
+  IndianRupee,
+  DollarSign,
 } from "lucide-react";
 
 import { CreatePostModal } from "@/components/CreatePostModal";
@@ -37,6 +38,7 @@ import { WalletTab } from "@/components/WalletTab";
 import { TalentTab } from "@/components/TalentTab";
 import { GlobalTab } from "@/components/GlobalTab";
 import { EarnHubTab } from "@/components/EarnHubTab";
+import { LiveOpenJobsSection } from "@/components/LiveOpenJobsSection";
 import { ChatModal, ChatRecipient } from "@/components/ChatModal";
 import { SettingsModal } from "@/components/SettingsModal";
 import { createClient } from "@/lib/supabase/client";
@@ -93,8 +95,8 @@ function PostCard({
           </div>
         </div>
         {post.title && (
-          <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-black/5 text-[11px] font-bold text-gray-700">
-            Active Job
+          <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-green-50 border border-green-200 text-[11px] font-bold text-green-800">
+            Direct Escrow Job
           </span>
         )}
       </div>
@@ -169,7 +171,7 @@ function PostCard({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4 border-t border-black/5">
           <div>
             <div className="text-[11px] font-bold tracking-wider text-gray-400 uppercase">
-              Typical Budget
+              Escrow Budget
             </div>
             <div className="text-[15px] font-semibold mt-0.5">{post.budget}</div>
           </div>
@@ -200,7 +202,7 @@ export default function HomePage() {
   const [isLoadingTalent, setIsLoadingTalent] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<string>("Home");
+  const [activeSection, setActiveSection] = useState<string>("Home");
   const [earnRegion, setEarnRegion] = useState<EarningRegion>("india");
   const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
 
@@ -230,7 +232,6 @@ export default function HomePage() {
       ]);
 
     try {
-      // 1. Fetch real posts safely (join with fallback)
       let postsRes: any = await withTimeout(
         supabase
           .from("posts")
@@ -270,7 +271,6 @@ export default function HomePage() {
         setDbError("Supabase project is paused or unreachable. Unpause it in Supabase Dashboard to enable Login & live Jobs.");
       }
 
-      // 2. Fetch real freelancers safely (join with fallback)
       let talentRes: any = await withTimeout(
         supabase
           .from("freelancer_profiles")
@@ -345,6 +345,18 @@ export default function HomePage() {
     setIsChatOpen(true);
   };
 
+  const scrollToSection = (label: string, elementId?: string) => {
+    setActiveSection(label);
+    if (!elementId) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const el = document.getElementById(elementId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   const handleLogout = async () => {
     setIsDesktopMoreOpen(false);
     setIsMobileProfileOpen(false);
@@ -370,34 +382,34 @@ export default function HomePage() {
     user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Sign In";
 
   const navItems = [
-    { icon: Home, label: "Home", active: activeTab === "Home" },
-    { icon: Briefcase, label: "Earn Hub", active: activeTab === "Earn Hub" },
-    { icon: Users, label: "Talent", active: activeTab === "Talent" },
-    { icon: Globe, label: "Global AI", active: activeTab === "Global AI" },
-    { icon: Wallet, label: "Wallet", active: activeTab === "Wallet" },
-    { icon: MessageSquare, label: "Messages", active: isChatOpen },
-    { icon: user ? User : LogIn, label: user ? "Profile" : "Sign In", active: false },
+    { icon: Home, label: "Home", targetId: undefined },
+    { icon: Globe, label: "Live Jobs", targetId: "section-live-jobs" },
+    { icon: Briefcase, label: "Earn Hub", targetId: "section-platforms" },
+    { icon: Users, label: "Talent", targetId: "section-talent" },
+    { icon: Search, label: "Work Finder", targetId: "section-finder" },
+    { icon: Wallet, label: "Wallet", targetId: "section-wallet" },
+    { icon: MessageSquare, label: "Messages", targetId: "chat" },
+    { icon: user ? User : LogIn, label: user ? "Profile" : "Sign In", targetId: "profile" },
   ];
 
   const trendingTopics = [
-    { name: "AI Training & RLHF", filter: "AI", tag: "International USD" },
-    { name: "Internshala / India WFH", filter: "India", tag: "India INR / UPI" },
-    { name: "Video Editing", filter: "Video Editing", tag: "High Demand" },
-    { name: "UX & QA Testing", filter: "Testing", tag: "Beginner Friendly" },
+    { name: "Remote Coding & Tech", filter: "Developer", tag: "Live Open Roles" },
+    { name: "India Remote & UPI", filter: "India", tag: "India INR / UPI" },
+    { name: "Video Editing", filter: "Video Editing", tag: "WRKZ Escrow" },
+    { name: "UX & QA Testing", filter: "Testing", tag: "International USD" },
   ];
 
   return (
     <div className="flex justify-center min-h-screen bg-[#FCFCFD] text-[#0A0A0A]">
       {/* =================================================================== */}
-      {/* DESKTOP LEFT SIDEBAR */}
+      {/* DESKTOP LEFT SIDEBAR (Scroll Jump + Quick Actions) */}
       {/* =================================================================== */}
       <motion.header
-        animate={{ width: isSidebarExpanded ? 250 : 88 }}
+        animate={{ width: isSidebarExpanded ? 245 : 86 }}
         transition={{ duration: 0.25, ease: "easeInOut" }}
-        className="hidden md:flex flex-col sticky top-0 h-screen border-r border-black/5 pt-6 pb-8 px-4 justify-between shrink-0 overflow-hidden bg-white/60 backdrop-blur-sm"
+        className="hidden md:flex flex-col sticky top-0 h-screen border-r border-black/5 pt-6 pb-8 px-4 justify-between shrink-0 overflow-hidden bg-white/70 backdrop-blur-sm"
       >
         <div>
-          {/* Top Bar with Logo and Toggle */}
           <div
             className={`flex items-center mb-6 ${
               isSidebarExpanded ? "justify-between" : "justify-center"
@@ -410,7 +422,7 @@ export default function HomePage() {
                   animate={{ opacity: 1, width: 120 }}
                   exit={{ opacity: 0, width: 0 }}
                   className="relative h-[40px] ml-2"
-                  onClick={() => setActiveTab("Home")}
+                  onClick={() => scrollToSection("Home")}
                 >
                   <Image
                     src="/logo.jpg"
@@ -436,61 +448,49 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* Navigation Links */}
-          <nav className={`flex flex-col gap-1.5 ${!isSidebarExpanded && "items-center"}`}>
-            {navItems.map((item, idx) => (
-              <button
-                key={idx}
-                className={`flex items-center gap-4 p-3 rounded-full hover:bg-black/5 transition-colors text-left group ${
-                  isSidebarExpanded ? "w-full pr-5" : "w-12 h-12 justify-center"
-                } ${item.active ? "bg-black/[0.06]" : ""}`}
-                onClick={() => {
-                  if (item.label === "Home") {
-                    setActiveTab("Home");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  } else if (item.label === "Earn Hub") {
-                    setActiveTab("Earn Hub");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  } else if (item.label === "Talent") {
-                    setActiveTab("Talent");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  } else if (item.label === "Global AI") {
-                    setActiveTab("Global AI");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  } else if (item.label === "Wallet") {
-                    setActiveTab("Wallet");
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  } else if (item.label === "Messages") {
-                    openChatWith({
-                      id: "wrkz-escrow-desk",
-                      name: "WRKZ Escrow Desk",
-                      niche: "Verified Support & Hiring",
-                      verified: true,
-                    });
-                  } else if (item.label === "Profile" || item.label === "Sign In") {
-                    if (user) router.push("/profile");
-                    else setIsAuthModalOpen(true);
-                  }
-                }}
-              >
-                <item.icon
-                  className="w-6 h-6 transition-transform group-hover:scale-110 shrink-0 text-black"
-                  strokeWidth={item.active ? 2.5 : 1.5}
-                />
-                {isSidebarExpanded && (
-                  <span
-                    className={`text-[16px] ${
-                      item.active ? "font-bold" : "font-medium"
-                    } whitespace-nowrap`}
-                  >
-                    {item.label}
-                  </span>
-                )}
-              </button>
-            ))}
+          <nav className={`flex flex-col gap-1 ${!isSidebarExpanded && "items-center"}`}>
+            {navItems.map((item, idx) => {
+              const isActive = activeSection === item.label;
+              return (
+                <button
+                  key={idx}
+                  className={`flex items-center gap-3.5 p-2.5 px-3 rounded-full hover:bg-black/5 transition-colors text-left group ${
+                    isSidebarExpanded ? "w-full pr-4" : "w-11 h-11 justify-center"
+                  } ${isActive ? "bg-black/[0.06]" : ""}`}
+                  onClick={() => {
+                    if (item.targetId === "chat") {
+                      openChatWith({
+                        id: "wrkz-escrow-desk",
+                        name: "WRKZ Escrow Desk",
+                        niche: "Verified Support & Hiring",
+                        verified: true,
+                      });
+                    } else if (item.targetId === "profile") {
+                      if (user) router.push("/profile");
+                      else setIsAuthModalOpen(true);
+                    } else {
+                      scrollToSection(item.label, item.targetId);
+                    }
+                  }}
+                >
+                  <item.icon
+                    className="w-5 h-5 transition-transform group-hover:scale-110 shrink-0 text-black"
+                    strokeWidth={isActive ? 2.5 : 1.75}
+                  />
+                  {isSidebarExpanded && (
+                    <span
+                      className={`text-[15px] ${
+                        isActive ? "font-bold" : "font-medium"
+                      } whitespace-nowrap`}
+                    >
+                      {item.label}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </nav>
 
-          {/* Create Post Button */}
           <motion.button
             onClick={() => {
               if (!user) setIsAuthModalOpen(true);
@@ -499,10 +499,10 @@ export default function HomePage() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             className={`mt-5 rounded-full bg-[#0A0A0A] text-white font-bold flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.15)] ${
-              isSidebarExpanded ? "w-full h-12 gap-2 text-[15px]" : "w-12 h-12 mx-auto"
+              isSidebarExpanded ? "w-full h-11 gap-2 text-[14px]" : "w-11 h-11 mx-auto"
             }`}
           >
-            {isSidebarExpanded ? "Post a Job" : <PlusCircle className="w-6 h-6" />}
+            {isSidebarExpanded ? "Post Escrow Job" : <PlusCircle className="w-5 h-5" />}
           </motion.button>
         </div>
 
@@ -515,7 +515,7 @@ export default function HomePage() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
                 transition={{ duration: 0.15 }}
-                className="absolute left-0 bottom-full mb-2 w-full min-w-[200px] bg-white rounded-[16px] border border-black/10 shadow-[0_4px_24px_rgba(0,0,0,0.12)] py-2 z-50 overflow-hidden"
+                className="absolute left-0 bottom-full mb-2 w-full min-w-[205px] bg-white rounded-[16px] border border-black/10 shadow-[0_4px_24px_rgba(0,0,0,0.12)] py-2 z-50 overflow-hidden"
               >
                 <button
                   onClick={() => {
@@ -525,7 +525,7 @@ export default function HomePage() {
                   }}
                   className="w-full px-4 py-2.5 text-left flex items-center gap-3 hover:bg-black/5 transition-colors"
                 >
-                  <Sparkles className="w-4 h-4 text-black" strokeWidth={1.5} />
+                  <ShieldCheck className="w-4 h-4 text-black" strokeWidth={1.5} />
                   <span className="text-[14px] font-medium">Become Verified Talent</span>
                 </button>
                 <button
@@ -570,23 +570,23 @@ export default function HomePage() {
             }`}
           >
             <Menu
-              className="w-6 h-6 text-black group-hover:scale-110 transition-transform shrink-0"
-              strokeWidth={1.5}
+              className="w-5 h-5 text-black group-hover:scale-110 transition-transform shrink-0"
+              strokeWidth={1.75}
             />
-            {isSidebarExpanded && <span className="text-[16px] font-medium">More</span>}
+            {isSidebarExpanded && <span className="text-[15px] font-medium">More</span>}
           </button>
         </div>
       </motion.header>
 
       {/* =================================================================== */}
-      {/* CENTER CONTENT (Full Fluid Desktop Width) */}
+      {/* CENTER SCROLLABLE APP FEED */}
       {/* =================================================================== */}
-      <main className="flex-1 max-w-[920px] min-h-screen pb-24 md:pb-12 px-4 md:px-8">
+      <main className="flex-1 max-w-[940px] min-h-screen pb-28 md:pb-16 px-4 md:px-8">
         {/* Mobile Header */}
-        <div className="md:hidden sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-black/5 -mx-4 px-4 py-3 flex items-center gap-3">
+        <div className="md:hidden sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-black/5 -mx-4 px-4 py-3 flex items-center gap-3">
           <div
             className="relative w-[88px] h-[28px] shrink-0 cursor-pointer"
-            onClick={() => setActiveTab("Home")}
+            onClick={() => scrollToSection("Home")}
           >
             <Image
               src="/logo.jpg"
@@ -601,228 +601,216 @@ export default function HomePage() {
             <input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search work, India, USD..."
+              placeholder="Search jobs, India, USD..."
               className="bg-transparent outline-none text-[14px] w-full placeholder:text-black/40"
             />
           </div>
         </div>
 
-        {/* Desktop Sticky Header */}
-        <div className="hidden md:flex sticky top-0 z-30 bg-[#FCFCFD]/90 backdrop-blur-xl pt-6 pb-4 items-center justify-between gap-4">
-          <h2 className="text-[28px] font-black tracking-tight">{activeTab}</h2>
-          <div className="flex items-center gap-2">
+        {/* Desktop Sticky Top Bar */}
+        <div className="hidden md:flex sticky top-0 z-30 bg-[#FCFCFD]/90 backdrop-blur-xl pt-5 pb-3 items-center justify-between gap-4 border-b border-black/5 -mx-8 px-8 mb-6">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            {[
+              { label: "Direct Jobs", id: "section-escrow" },
+              { label: "Live Open Roles", id: "section-live-jobs" },
+              { label: "India & Intl Platforms", id: "section-platforms" },
+              { label: "Verified Talent", id: "section-talent" },
+              { label: "Work Finder", id: "section-finder" },
+              { label: "Wallet", id: "section-wallet" },
+            ].map((pill) => (
+              <button
+                key={pill.id}
+                onClick={() => scrollToSection(pill.label, pill.id)}
+                className={`px-3.5 py-1.5 rounded-full text-[12px] font-bold whitespace-nowrap transition-colors ${
+                  activeSection === pill.label
+                    ? "bg-black text-white"
+                    : "bg-black/5 text-gray-700 hover:bg-black/10"
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery("")}
                 className="px-3 py-1.5 rounded-full bg-black/5 text-[12px] font-semibold hover:bg-black/10"
               >
-                Clear filter: &quot;{searchQuery}&quot; ✕
+                Clear ✕
               </button>
             )}
             <button
               onClick={() => (user ? router.push("/profile") : setIsAuthModalOpen(true))}
               className="h-9 px-4 rounded-full border border-black/10 bg-white text-[13px] font-bold flex items-center gap-2 hover:bg-black/5 transition-colors"
             >
-              <div className="w-2 h-2 rounded-full bg-green-500" style={{ opacity: user ? 1 : 0.25 }} />
-              {user ? userDisplayName : "Sign In / Join"}
+              <div className="w-2 h-2 rounded-full bg-green-500" style={{ opacity: user ? 1 : 0.3 }} />
+              {user ? userDisplayName : "Sign In"}
             </button>
           </div>
         </div>
 
-        {/* Tab Content */}
-        <div className="space-y-6 pt-3">
-          {activeTab === "Home" && (
-            <>
-              {/* Home Command Overview: India vs International + Live Verification */}
-              <div className="bg-white border border-black/10 rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 border border-green-200 text-green-700 text-[11px] font-bold mb-2">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      Daily Live-Checked Work Hub · {VERIFIED_OPPORTUNITIES.length} Platforms Verified
-                    </div>
-                    <h1 className="text-[22px] md:text-[26px] font-black tracking-tight">
-                      Real Earning Ways & Verified Escrow Jobs
-                    </h1>
-                    <p className="text-[14px] text-gray-600 mt-1">
-                      Choose India (INR/UPI) or International (USD) to see official apply links, full requirements, step-by-step process & live daily check status.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    onClick={() => {
-                      setEarnRegion("india");
-                      setActiveTab("Earn Hub");
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="p-4 rounded-2xl bg-[#F7F9F9] hover:bg-black hover:text-white border border-black/10 text-left transition-all group flex items-center justify-between"
-                  >
-                    <div>
-                      <div className="text-[11px] font-bold uppercase opacity-60">India · INR / UPI / Bank</div>
-                      <div className="text-[16px] font-bold mt-0.5">India Remote & WFH Paths</div>
-                      <div className="text-[12px] opacity-70 mt-0.5">Internshala, SquadStack, Pepper, Unstop, Workflexi</div>
-                    </div>
-                    <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" />
-                  </button>
-
-                  <button
-                    onClick={() => {
-                      setEarnRegion("international");
-                      setActiveTab("Earn Hub");
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                    className="p-4 rounded-2xl bg-[#F7F9F9] hover:bg-black hover:text-white border border-black/10 text-left transition-all group flex items-center justify-between"
-                  >
-                    <div>
-                      <div className="text-[11px] font-bold uppercase opacity-60">International · USD / Wise / PayPal</div>
-                      <div className="text-[16px] font-bold mt-0.5">Global Remote & AI Training</div>
-                      <div className="text-[12px] opacity-70 mt-0.5">Outlier, Mercor, DataAnnotation, Alignerr, Upwork</div>
-                    </div>
-                    <ArrowRight className="w-5 h-5 shrink-0 group-hover:translate-x-1 transition-transform" />
-                  </button>
-                </div>
+        {/* FULL SCROLLABLE FLOW */}
+        <div className="space-y-10 pt-2">
+          {/* 1. TRUST & ESCROW BANNER */}
+          <section
+            id="section-banner"
+            className="rounded-3xl bg-gradient-to-br from-[#0A0A0A] via-[#14171A] to-[#0B2218] text-white p-6 md:p-8 shadow-xl relative overflow-hidden"
+          >
+            <div className="relative z-10 max-w-2xl">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold uppercase tracking-wider mb-4">
+                <ShieldCheck className="w-3.5 h-3.5 text-green-400" />
+                Escrow-First Marketplace · Zero Scam Fees
               </div>
+              <h1 className="text-[26px] md:text-[34px] font-black leading-tight tracking-tight">
+                Real work that pays — protected by upfront Escrow, not empty promises.
+              </h1>
+              <p className="text-[14px] md:text-[15px] text-white/75 mt-3 leading-relaxed">
+                Scroll down to browse direct WRKZ Escrow jobs, live open remote roles updated daily, verified India (INR/UPI) & International (USD) platforms, and real professionals ready to hire.
+              </p>
 
-              {/* Supabase Real Job Feed */}
-              <div className="flex items-center justify-between px-1">
-                <h3 className="text-[17px] font-bold">Live Client Jobs (WRKZ Escrow)</h3>
+              <div className="flex flex-wrap gap-3 mt-6">
                 <button
                   onClick={() => {
                     if (!user) setIsAuthModalOpen(true);
                     else setIsPostModalOpen(true);
                   }}
-                  className="text-[13px] font-bold text-black underline underline-offset-2"
+                  className="h-11 px-6 rounded-full bg-white text-black text-[13px] font-bold inline-flex items-center gap-2 hover:bg-gray-100 transition-colors"
                 >
-                  + Post a Job
+                  Post a Job (15% Escrow) <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => {
+                    if (!user) setIsAuthModalOpen(true);
+                    else setIsOnboardingOpen(true);
+                  }}
+                  className="h-11 px-6 rounded-full bg-white/10 border border-white/20 text-white text-[13px] font-bold hover:bg-white/20 transition-colors"
+                >
+                  List Yourself as Talent
+                </button>
+                <button
+                  onClick={() => {
+                    setEarnRegion("india");
+                    scrollToSection("India & Intl Platforms", "section-platforms");
+                  }}
+                  className="h-11 px-4 rounded-full bg-white/5 border border-white/10 text-white/90 text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-white/15"
+                >
+                  <IndianRupee className="w-3.5 h-3.5" /> India Paths
+                </button>
+                <button
+                  onClick={() => {
+                    setEarnRegion("international");
+                    scrollToSection("India & Intl Platforms", "section-platforms");
+                  }}
+                  className="h-11 px-4 rounded-full bg-white/5 border border-white/10 text-white/90 text-[12px] font-semibold inline-flex items-center gap-1.5 hover:bg-white/15"
+                >
+                  <DollarSign className="w-3.5 h-3.5" /> International USD
                 </button>
               </div>
+            </div>
 
-              {isLoadingFeed ? (
-                <div className="bg-white border border-black/10 rounded-3xl p-10 text-center text-gray-500">
-                  Loading live job feed...
-                </div>
-              ) : filteredPosts.length > 0 ? (
-                <AnimatePresence>
-                  <div className="space-y-4">
-                    {filteredPosts.map((post) => (
-                      <PostCard
-                        key={post.id}
-                        post={post}
-                        isSaved={savedPostIds.includes(post.id)}
-                        onToggleSave={() => toggleSavePost(post.id)}
-                        onHire={() =>
-                          openChatWith({
-                            id: post.clientId || post.id,
-                            name: post.freelancer.name,
-                            niche: post.freelancer.niche,
-                            verified: post.freelancer.verified,
-                            postId: post.id,
-                            suggestedBudget: post.budgetNum,
-                          })
-                        }
-                      />
-                    ))}
-                  </div>
-                </AnimatePresence>
-              ) : (
-                <div className="bg-white border border-black/10 rounded-3xl p-8 text-center space-y-3">
-                  {dbError && (
-                    <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-[12px] font-medium max-w-lg mx-auto">
-                      {dbError}
-                    </div>
-                  )}
-                  <p className="text-[15px] font-semibold text-gray-800">
-                    {searchQuery
-                      ? `No WRKZ job posts found for "${searchQuery}".`
-                      : "No client job posts available right now."}
-                  </p>
-                  <p className="text-[13px] text-gray-500 max-w-md mx-auto">
-                    You can post a real Escrow job right now, or apply directly to the verified India & International earning platforms below.
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-3 pt-2">
-                    <button
-                      onClick={() => {
-                        if (!user) setIsAuthModalOpen(true);
-                        else setIsPostModalOpen(true);
-                      }}
-                      className="h-10 px-5 rounded-full bg-black text-white text-[13px] font-bold"
-                    >
-                      Post a Job
-                    </button>
-                    <button
-                      onClick={() => setActiveTab("Earn Hub")}
-                      className="h-10 px-5 rounded-full border border-black/15 text-[13px] font-bold hover:bg-black/5"
-                    >
-                      Open Verified Earn Hub
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Preview of Top Verified Opportunities (India & International Separated) */}
-              <div className="bg-white border border-black/10 rounded-3xl p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-[17px] font-bold">Top Verified Platforms Today</h3>
-                  <button
-                    onClick={() => setActiveTab("Earn Hub")}
-                    className="text-[13px] font-bold text-blue-600 hover:underline"
-                  >
-                    View All + Live Daily Check →
-                  </button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {VERIFIED_OPPORTUNITIES.filter((o) => o.region === "india")
-                    .slice(0, 2)
-                    .concat(
-                      VERIFIED_OPPORTUNITIES.filter((o) => o.region === "international").slice(0, 2)
-                    )
-                    .map((opp) => (
-                      <div
-                        key={opp.id}
-                        className="p-4 rounded-2xl bg-[#FCFCFD] border border-black/10 flex flex-col justify-between gap-3"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 mb-1">
-                            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-black text-white">
-                              {opp.region === "india" ? "India · INR" : "International · USD"}
-                            </span>
-                            <span className="text-[12px] font-bold text-green-700">{opp.payRange}</span>
-                          </div>
-                          <div className="font-bold text-[15px]">{opp.name}</div>
-                          <div className="text-[12px] text-gray-600 mt-0.5 line-clamp-2">
-                            {opp.tagline}
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between pt-2 border-t border-black/5">
-                          <button
-                            onClick={() => {
-                              setEarnRegion(opp.region);
-                              setActiveTab("Earn Hub");
-                            }}
-                            className="text-[12px] font-bold text-black hover:underline"
-                          >
-                            Requirements & Process
-                          </button>
-                          <a
-                            href={opp.applyUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[12px] font-bold text-blue-600 inline-flex items-center gap-1 hover:underline"
-                          >
-                            Apply <ExternalLink className="w-3 h-3" />
-                          </a>
-                        </div>
-                      </div>
-                    ))}
+            <div className="grid grid-cols-3 gap-3 mt-7 pt-5 border-t border-white/10 text-[12px]">
+              <div>
+                <div className="text-white/50 font-semibold uppercase text-[10px]">Escrow Rule</div>
+                <div className="font-bold mt-0.5 flex items-center gap-1">
+                  <Lock className="w-3.5 h-3.5 text-green-400" /> Client Pays Upfront
                 </div>
               </div>
-            </>
-          )}
+              <div>
+                <div className="text-white/50 font-semibold uppercase text-[10px]">Live Platforms</div>
+                <div className="font-bold mt-0.5">{VERIFIED_OPPORTUNITIES.length} Daily Checked</div>
+              </div>
+              <div>
+                <div className="text-white/50 font-semibold uppercase text-[10px]">Registration Fee</div>
+                <div className="font-bold mt-0.5 text-green-400">₹0 / $0 Forever</div>
+              </div>
+            </div>
+          </section>
 
-          {activeTab === "Earn Hub" && (
+          {/* 2. DIRECT WRKZ ESCROW JOBS */}
+          <section id="section-escrow" className="space-y-4 scroll-mt-20">
+            <div className="flex items-center justify-between px-1">
+              <div>
+                <h2 className="text-[20px] font-black tracking-tight">Direct WRKZ Escrow Jobs</h2>
+                <p className="text-[13px] text-gray-500">
+                  Paid directly inside WRKZ with Razorpay Escrow protection (15% platform fee).
+                </p>
+              </div>
+              <button
+                onClick={() => {
+                  if (!user) setIsAuthModalOpen(true);
+                  else setIsPostModalOpen(true);
+                }}
+                className="px-4 py-2 rounded-full bg-black text-white text-[12px] font-bold shrink-0"
+              >
+                + Post Job
+              </button>
+            </div>
+
+            {isLoadingFeed ? (
+              <div className="bg-white border border-black/10 rounded-3xl p-10 text-center text-gray-500">
+                Loading direct Escrow jobs...
+              </div>
+            ) : filteredPosts.length > 0 ? (
+              <AnimatePresence>
+                <div className="space-y-4">
+                  {filteredPosts.map((post) => (
+                    <PostCard
+                      key={post.id}
+                      post={post}
+                      isSaved={savedPostIds.includes(post.id)}
+                      onToggleSave={() => toggleSavePost(post.id)}
+                      onHire={() =>
+                        openChatWith({
+                          id: post.clientId || post.id,
+                          name: post.freelancer.name,
+                          niche: post.freelancer.niche,
+                          verified: post.freelancer.verified,
+                          postId: post.id,
+                          suggestedBudget: post.budgetNum,
+                        })
+                      }
+                    />
+                  ))}
+                </div>
+              </AnimatePresence>
+            ) : (
+              <div className="bg-white border border-black/10 rounded-3xl p-7 text-center space-y-3">
+                {dbError && (
+                  <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-[12px] font-medium max-w-lg mx-auto">
+                    {dbError}
+                  </div>
+                )}
+                <p className="text-[15px] font-semibold text-gray-800">
+                  {searchQuery
+                    ? `No WRKZ Escrow posts matching "${searchQuery}".`
+                    : "No direct client Escrow posts live right now — keep scrolling below for Live Open Roles & Verified Platforms."}
+                </p>
+                <button
+                  onClick={() => {
+                    if (!user) setIsAuthModalOpen(true);
+                    else setIsPostModalOpen(true);
+                  }}
+                  className="h-10 px-5 rounded-full bg-black text-white text-[13px] font-bold"
+                >
+                  Post the First Direct Job
+                </button>
+              </div>
+            )}
+          </section>
+
+          {/* 3. LIVE OPEN REMOTE ROLES TODAY (INDIVIDUAL JOBS, NOT HOMEPAGES) */}
+          <LiveOpenJobsSection
+            searchQuery={searchQuery}
+            onOpenOnboarding={() => {
+              if (!user) setIsAuthModalOpen(true);
+              else setIsOnboardingOpen(true);
+            }}
+          />
+
+          {/* 4. VERIFIED EARNING PLATFORMS (INDIA vs INTERNATIONAL SEPARATED + DAILY CHECK) */}
+          <section id="section-platforms" className="scroll-mt-20">
             <EarnHubTab
               user={user}
               freelancers={freelancers}
@@ -831,9 +819,10 @@ export default function HomePage() {
               onHireUser={(recipient) => openChatWith(recipient)}
               onOpenAuth={() => setIsAuthModalOpen(true)}
             />
-          )}
+          </section>
 
-          {activeTab === "Talent" && (
+          {/* 5. VERIFIED WRKZ PROFESSIONALS */}
+          <section id="section-talent" className="scroll-mt-20">
             <TalentTab
               freelancers={freelancers}
               isLoading={isLoadingTalent}
@@ -844,32 +833,35 @@ export default function HomePage() {
                 else setIsOnboardingOpen(true);
               }}
             />
-          )}
+          </section>
 
-          {activeTab === "Global AI" && <GlobalTab />}
-          {activeTab === "Wallet" && (
+          {/* 6. DIRECT WORK FINDER (NO AI HYPE, 100% FREE SEARCH) */}
+          <section id="section-finder" className="scroll-mt-20">
+            <GlobalTab />
+          </section>
+
+          {/* 7. ESCROW WALLET & PAYOUTS */}
+          <section id="section-wallet" className="scroll-mt-20">
             <WalletTab user={user} onOpenAuth={() => setIsAuthModalOpen(true)} />
-          )}
+          </section>
         </div>
       </main>
 
       {/* =================================================================== */}
       {/* RIGHT SIDEBAR */}
       {/* =================================================================== */}
-      <aside className="hidden lg:block w-[320px] p-6 sticky top-0 h-screen shrink-0 space-y-5">
-        {/* Search Bar */}
+      <aside className="hidden lg:block w-[310px] p-6 sticky top-0 h-screen shrink-0 space-y-5">
         <div className="flex items-center gap-2 rounded-full px-4 h-11 w-full bg-black/5 focus-within:bg-white focus-within:ring-1 focus-within:ring-black/20 focus-within:shadow-sm transition-all">
           <Search className="w-5 h-5 text-black/40" />
           <input
             id="desktopSearch"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search skills, India, USD..."
+            placeholder="Filter whole feed..."
             className="bg-transparent outline-none text-[14px] w-full placeholder:text-black/40"
           />
         </div>
 
-        {/* Auth Status Box */}
         <div className="bg-white border border-black/10 rounded-2xl p-4">
           <div className="text-[11px] font-bold uppercase text-gray-400">Your WRKZ Account</div>
           {user ? (
@@ -888,7 +880,7 @@ export default function HomePage() {
           ) : (
             <div className="mt-2 space-y-2">
               <p className="text-[13px] text-gray-600">
-                Sign in to create your verified talent profile, post jobs, or manage Wallet Escrow.
+                Sign in to post Escrow jobs, create your talent listing, or track Wallet payouts.
               </p>
               <button
                 onClick={() => setIsAuthModalOpen(true)}
@@ -900,7 +892,6 @@ export default function HomePage() {
           )}
         </div>
 
-        {/* Trending Niches (Working Filters!) */}
         <div className="bg-[#F7F9F9] rounded-2xl p-4 border border-black/5">
           <h3 className="font-bold text-[16px] mb-3">Quick Filters</h3>
           <div className="space-y-1">
@@ -916,10 +907,12 @@ export default function HomePage() {
                       setSearchQuery(topic.filter);
                       if (topic.filter === "India") {
                         setEarnRegion("india");
-                        setActiveTab("Earn Hub");
-                      } else if (topic.filter === "AI" || topic.filter === "Testing") {
+                        scrollToSection("Earn Hub", "section-platforms");
+                      } else if (topic.filter === "Developer") {
+                        scrollToSection("Live Jobs", "section-live-jobs");
+                      } else if (topic.filter === "Testing") {
                         setEarnRegion("international");
-                        setActiveTab("Earn Hub");
+                        scrollToSection("Earn Hub", "section-platforms");
                       }
                     }
                   }}
@@ -942,28 +935,28 @@ export default function HomePage() {
       </aside>
 
       {/* =================================================================== */}
-      {/* MOBILE BOTTOM NAVIGATION */}
+      {/* MOBILE BOTTOM NAVIGATION (Smooth Scroll Shortcuts) */}
       {/* =================================================================== */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-black/5 z-40 pb-safe shadow-[0_-4px_24px_rgba(0,0,0,0.04)]">
         <div className="flex items-center justify-around h-[58px] px-1 relative">
           <button
-            onClick={() => setActiveTab("Home")}
+            onClick={() => scrollToSection("Home")}
             className={`flex flex-col items-center justify-center p-1.5 ${
-              activeTab === "Home" ? "text-black" : "text-black/40"
+              activeSection === "Home" ? "text-black" : "text-black/40"
             }`}
           >
-            <Home className="w-5 h-5" strokeWidth={activeTab === "Home" ? 2.5 : 1.5} />
+            <Home className="w-5 h-5" strokeWidth={activeSection === "Home" ? 2.5 : 1.5} />
             <span className="text-[10px] font-semibold mt-0.5">Home</span>
           </button>
 
           <button
-            onClick={() => setActiveTab("Earn Hub")}
+            onClick={() => scrollToSection("Live Jobs", "section-live-jobs")}
             className={`flex flex-col items-center justify-center p-1.5 ${
-              activeTab === "Earn Hub" ? "text-black" : "text-black/40"
+              activeSection === "Live Jobs" ? "text-black" : "text-black/40"
             }`}
           >
-            <Briefcase className="w-5 h-5" strokeWidth={activeTab === "Earn Hub" ? 2.5 : 1.5} />
-            <span className="text-[10px] font-semibold mt-0.5">Earn</span>
+            <Globe className="w-5 h-5" strokeWidth={activeSection === "Live Jobs" ? 2.5 : 1.5} />
+            <span className="text-[10px] font-semibold mt-0.5">Live Jobs</span>
           </button>
 
           <button
@@ -978,26 +971,25 @@ export default function HomePage() {
           </button>
 
           <button
-            onClick={() => setActiveTab("Talent")}
+            onClick={() => scrollToSection("Earn Hub", "section-platforms")}
             className={`flex flex-col items-center justify-center p-1.5 ${
-              activeTab === "Talent" ? "text-black" : "text-black/40"
+              activeSection === "Earn Hub" ? "text-black" : "text-black/40"
             }`}
           >
-            <Users className="w-5 h-5" strokeWidth={activeTab === "Talent" ? 2.5 : 1.5} />
-            <span className="text-[10px] font-semibold mt-0.5">Talent</span>
+            <Briefcase className="w-5 h-5" strokeWidth={activeSection === "Earn Hub" ? 2.5 : 1.5} />
+            <span className="text-[10px] font-semibold mt-0.5">Earn Hub</span>
           </button>
 
           <button
-            onClick={() => setActiveTab("Global AI")}
+            onClick={() => scrollToSection("Talent", "section-talent")}
             className={`flex flex-col items-center justify-center p-1.5 ${
-              activeTab === "Global AI" ? "text-black" : "text-black/40"
+              activeSection === "Talent" ? "text-black" : "text-black/40"
             }`}
           >
-            <Globe className="w-5 h-5" strokeWidth={activeTab === "Global AI" ? 2.5 : 1.5} />
-            <span className="text-[10px] font-semibold mt-0.5">AI</span>
+            <Users className="w-5 h-5" strokeWidth={activeSection === "Talent" ? 2.5 : 1.5} />
+            <span className="text-[10px] font-semibold mt-0.5">Talent</span>
           </button>
 
-          {/* Mobile Profile/Menu Dropup */}
           <div className="relative">
             <button
               onClick={() => setIsMobileProfileOpen(!isMobileProfileOpen)}
@@ -1034,7 +1026,17 @@ export default function HomePage() {
                   <button
                     onClick={() => {
                       setIsMobileProfileOpen(false);
-                      setActiveTab("Wallet");
+                      scrollToSection("Work Finder", "section-finder");
+                    }}
+                    className="w-full px-4 py-2.5 text-left flex items-center gap-3 hover:bg-black/5"
+                  >
+                    <Search className="w-4 h-4" />
+                    <span className="text-[14px] font-medium">Work Finder</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsMobileProfileOpen(false);
+                      scrollToSection("Wallet", "section-wallet");
                     }}
                     className="w-full px-4 py-2.5 text-left flex items-center gap-3 hover:bg-black/5"
                   >

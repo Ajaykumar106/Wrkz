@@ -49,7 +49,7 @@ export function TalentTab({
   }
 
   return (
-    <div className="pb-32 space-y-5">
+    <div className="pb-4 space-y-5">
       {/* Header */}
       <div className="p-6 border border-black/10 rounded-3xl bg-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

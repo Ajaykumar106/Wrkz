@@ -67,9 +67,9 @@ export function OnboardingModal({ isOpen, onClose, onSuccess }: { isOpen: boolea
           {step === 1 ? (
             <div className="space-y-6 animate-in slide-in-from-right-4">
               <div className="space-y-2">
-                <h3 className="text-[18px] font-bold tracking-tight">What is your superpower?</h3>
+                <h3 className="text-[18px] font-bold tracking-tight">What is your primary skill?</h3>
                 <p className="text-[14px] opacity-60 leading-relaxed">
-                  Select your primary niche. The AI will use this to match you with clients instantly.
+                  Select your primary niche so clients can find and hire you via WRKZ Escrow.
                 </p>
               </div>
 
@@ -102,9 +102,9 @@ export function OnboardingModal({ isOpen, onClose, onSuccess }: { isOpen: boolea
           ) : (
             <div className="space-y-6 animate-in slide-in-from-right-4">
               <div className="space-y-2">
-                <h3 className="text-[18px] font-bold tracking-tight">Tell the AI about your work</h3>
+                <h3 className="text-[18px] font-bold tracking-tight">Describe your real work & deliverables</h3>
                 <p className="text-[14px] opacity-60 leading-relaxed">
-                  Write a short bio. The Gemini AI will read this to generate your vector embedding so you show up in the Top 5 for relevant jobs.
+                  Write a clear bio and attach your portfolio so verified clients can message and hire you directly via Escrow.
                 </p>
               </div>
 
@@ -153,7 +153,7 @@ export function OnboardingModal({ isOpen, onClose, onSuccess }: { isOpen: boolea
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
                     <>
-                      Generate AI Profile
+                      Create Verified Profile
                     </>
                   )}
                 </button>

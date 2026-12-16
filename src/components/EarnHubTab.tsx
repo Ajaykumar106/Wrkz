@@ -19,7 +19,7 @@ import {
   Laptop,
   FileCheck2,
   Award,
-  Sparkles,
+  ListChecks,
   IndianRupee,
   DollarSign,
 } from "lucide-react";
@@ -185,7 +185,7 @@ export function EarnHubTab({
   };
 
   return (
-    <div className="pb-28 space-y-6">
+    <div className="pb-4 space-y-6">
       {/* Top Hero & Daily Live Check Bar */}
       <div className="bg-white border border-black/10 rounded-3xl p-6 shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
@@ -422,7 +422,7 @@ export function EarnHubTab({
 
                   <div className="p-3.5 rounded-2xl bg-gray-50 border border-black/5">
                     <div className="font-bold text-black flex items-center gap-1.5 mb-1.5">
-                      <Sparkles className="w-4 h-4 text-purple-600" /> Quick Process ({opp.processSteps.length} Steps)
+                      <ListChecks className="w-4 h-4 text-purple-600" /> Quick Process ({opp.processSteps.length} Steps)
                     </div>
                     <ol className="space-y-1 text-gray-700 list-decimal list-inside">
                       <li>{opp.processSteps[0]}</li>

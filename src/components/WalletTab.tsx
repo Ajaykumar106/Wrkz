@@ -92,7 +92,7 @@ export function WalletTab({ user, onOpenAuth }: { user: any; onOpenAuth?: () => 
   }
 
   return (
-    <div className="w-full max-w-[700px] mx-auto pb-32">
+    <div className="w-full max-w-[700px] mx-auto pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 className="text-[24px] font-bold">Wallet & Escrow</h2>
         <div className="flex items-center gap-2">

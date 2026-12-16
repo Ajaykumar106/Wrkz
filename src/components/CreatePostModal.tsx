@@ -184,12 +184,12 @@ export function CreatePostModal({ isOpen, onClose, onSuccess }: { isOpen: boolea
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 <>
-                  <Send className="w-4 h-4" /> Publish & AI Match
+                  <Send className="w-4 h-4" /> Publish Job (Escrow Protected)
                 </>
               )}
             </button>
             <p className="text-center mt-3 text-[12px] opacity-50">
-              The AI will immediately match this to the top 5 freelancers.
+              Published directly to the WRKZ Home feed with Escrow protection.
             </p>
           </div>
         </form>

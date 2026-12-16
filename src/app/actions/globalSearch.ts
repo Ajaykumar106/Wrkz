@@ -143,19 +143,20 @@ export async function searchGlobalOpportunities(
       .join("\n");
 
     const prompt = `
-      You are WRKZ AI, a verified double-sided matchmaker and earning guide.
+      You are WRKZ Work Finder, a factual, strictly anti-scam career and hiring search engine.
       User's Query: "${query}"
       Region Preference: "${regionFilter}"
 
       Real Verified WRKZ Users from Database:
-      ${realTalentSummary || "None yet — user can browse the Talent tab or post a job via WRKZ Escrow."}
+      ${realTalentSummary || "No database profiles loaded yet — recommend posting a job on WRKZ Escrow."}
 
-      Verified Active Platforms Catalog (ONLY use real URLs from below, never invent fake links):
+      Verified Active Platforms Catalog (ONLY use exact real URLs from below, NEVER invent mock profiles or fake URLs):
       ${oppCatalogSummary}
 
       Instructions:
-      - If the user is a CLIENT hiring talent: prioritize real WRKZ database users above, explain WRKZ Escrow protection (upfront Razorpay Escrow deposit; refund if undelivered; permanent ban for non-paying clients), and suggest clear budget & deliverables.
-      - If the user is a WORKER/FREELANCER looking to earn: SEPARATE recommendations clearly into "India (INR / UPI / Bank)" and "International (USD / Wise / PayPal)" sections (respecting their region preference if set).
+      - Be direct, practical, and honest. Do NOT invent fake profiles or hype.
+      - If the user is a CLIENT hiring talent: list ONLY real database users above if present, otherwise tell them to post a job via WRKZ Escrow (upfront Razorpay Escrow deposit; refund if undelivered; permanent ban for non-paying clients).
+      - If the user is a WORKER/FREELANCER looking to earn: SEPARATE recommendations clearly into "India (INR / UPI / Bank)" and "International (USD / Wise / PayPal)" sections.
       - For every platform recommended, state:
         1. Official clickable link (<a href="EXACT_URL" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">...</a>)
         2. Pay range & payout method
