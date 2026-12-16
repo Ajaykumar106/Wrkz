@@ -221,18 +221,30 @@ export default function HomePage() {
     setIsLoadingTalent(true);
     setDbError(null);
 
+    const withTimeout = <T,>(promise: PromiseLike<T>, ms = 4500): Promise<T> =>
+      Promise.race([
+        Promise.resolve(promise),
+        new Promise<T>((_, reject) =>
+          setTimeout(() => reject(new Error("Supabase request timed out")), ms)
+        ),
+      ]);
+
     try {
       // 1. Fetch real posts safely (join with fallback)
-      let postsRes = await supabase
-        .from("posts")
-        .select(`*, users!posts_client_id_fkey (name, avatar_url)`)
-        .order("created_at", { ascending: false });
-
-      if (postsRes.error) {
-        postsRes = await supabase
+      let postsRes: any = await withTimeout(
+        supabase
           .from("posts")
-          .select("*")
-          .order("created_at", { ascending: false });
+          .select(`*, users!posts_client_id_fkey (name, avatar_url)`)
+          .order("created_at", { ascending: false })
+      );
+
+      if (postsRes.error && !String(postsRes.error.message || "").toLowerCase().includes("fetch")) {
+        postsRes = await withTimeout(
+          supabase
+            .from("posts")
+            .select("*")
+            .order("created_at", { ascending: false })
+        );
       }
 
       if (postsRes.data) {
@@ -255,27 +267,31 @@ export default function HomePage() {
         }));
         setPosts(transformedPosts);
       } else if (postsRes.error) {
-        setDbError("Database connection is currently paused or unreachable. Check your Supabase project status.");
+        setDbError("Supabase project is paused or unreachable. Unpause it in Supabase Dashboard to enable Login & live Jobs.");
       }
 
       // 2. Fetch real freelancers safely (join with fallback)
-      let talentRes = await supabase
-        .from("freelancer_profiles")
-        .select(`*, users!freelancer_profiles_user_id_fkey (name, avatar_url)`)
-        .order("trust_score", { ascending: false });
-
-      if (talentRes.error) {
-        talentRes = await supabase
+      let talentRes: any = await withTimeout(
+        supabase
           .from("freelancer_profiles")
-          .select("*")
-          .order("trust_score", { ascending: false });
+          .select(`*, users!freelancer_profiles_user_id_fkey (name, avatar_url)`)
+          .order("trust_score", { ascending: false })
+      );
+
+      if (talentRes.error && !String(talentRes.error.message || "").toLowerCase().includes("fetch")) {
+        talentRes = await withTimeout(
+          supabase
+            .from("freelancer_profiles")
+            .select("*")
+            .order("trust_score", { ascending: false })
+        );
       }
 
       if (talentRes.data) {
         setFreelancers(talentRes.data);
       }
     } catch {
-      setDbError("Supabase project is paused or unreachable (DNS error). Please restore/unpause your Supabase project.");
+      setDbError("Supabase project is paused or unreachable (DNS error). Unpause it in Supabase Dashboard to enable Login, Profile & live Jobs.");
     } finally {
       setIsLoadingFeed(false);
       setIsLoadingTalent(false);
