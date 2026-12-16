@@ -400,7 +400,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="flex justify-center min-h-screen bg-[#FCFCFD] text-[#0A0A0A]">
+    <div className="flex justify-center min-h-screen bg-[#FCFCFD] text-[#0A0A0A] overflow-x-hidden">
       {/* =================================================================== */}
       {/* DESKTOP LEFT SIDEBAR (Scroll Jump + Quick Actions) */}
       {/* =================================================================== */}
@@ -581,7 +581,7 @@ export default function HomePage() {
       {/* =================================================================== */}
       {/* CENTER SCROLLABLE APP FEED */}
       {/* =================================================================== */}
-      <main className="flex-1 max-w-[940px] min-h-screen pb-28 md:pb-16 px-4 md:px-8">
+      <main className="flex-1 min-w-0 max-w-[940px] min-h-screen pb-28 md:pb-16 px-4 md:px-8">
         {/* Mobile Header */}
         <div className="md:hidden sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-black/5 -mx-4 px-4 py-3 flex items-center gap-3">
           <div
@@ -608,8 +608,8 @@ export default function HomePage() {
         </div>
 
         {/* Desktop Sticky Top Bar */}
-        <div className="hidden md:flex sticky top-0 z-30 bg-[#FCFCFD]/90 backdrop-blur-xl pt-5 pb-3 items-center justify-between gap-4 border-b border-black/5 -mx-8 px-8 mb-6">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="hidden md:flex sticky top-0 z-30 bg-[#FCFCFD]/90 backdrop-blur-xl pt-5 pb-3 items-center justify-between gap-3 border-b border-black/5 mb-6">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
             {[
               { label: "Direct Jobs", id: "section-escrow" },
               { label: "Live Open Roles", id: "section-live-jobs" },
