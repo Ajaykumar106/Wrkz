@@ -198,6 +198,7 @@ export default function HomePage() {
   const [freelancers, setFreelancers] = useState<any[]>([]);
   const [isLoadingFeed, setIsLoadingFeed] = useState(true);
   const [isLoadingTalent, setIsLoadingTalent] = useState(true);
+  const [dbError, setDbError] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<string>("Home");
   const [earnRegion, setEarnRegion] = useState<EarningRegion>("india");
@@ -218,64 +219,74 @@ export default function HomePage() {
   const fetchFeedAndTalent = useCallback(async () => {
     setIsLoadingFeed(true);
     setIsLoadingTalent(true);
+    setDbError(null);
 
-    // 1. Fetch real posts safely (join with fallback)
-    let postsRes = await supabase
-      .from("posts")
-      .select(`*, users!posts_client_id_fkey (name, avatar_url)`)
-      .order("created_at", { ascending: false });
-
-    if (postsRes.error) {
-      postsRes = await supabase
+    try {
+      // 1. Fetch real posts safely (join with fallback)
+      let postsRes = await supabase
         .from("posts")
-        .select("*")
+        .select(`*, users!posts_client_id_fkey (name, avatar_url)`)
         .order("created_at", { ascending: false });
-    }
 
-    if (postsRes.data) {
-      const transformedPosts = postsRes.data.map((post: any) => ({
-        id: post.id,
-        clientId: post.client_id,
-        title: post.title,
-        freelancer: {
-          name: post.users?.name || "WRKZ Client",
-          verified: true,
-          avatar: (post.users?.name || "W").charAt(0).toUpperCase(),
-          niche: post.niche || "General",
-        },
-        content: post.description,
-        mediaUrl: post.images?.[0] || null,
-        likes: 0,
-        budgetNum: post.budget || 5000,
-        budget: `₹${(post.budget || 0).toLocaleString()}`,
-        postedAt: new Date(post.created_at).toLocaleDateString(),
-      }));
-      setPosts(transformedPosts);
-    }
-    setIsLoadingFeed(false);
+      if (postsRes.error) {
+        postsRes = await supabase
+          .from("posts")
+          .select("*")
+          .order("created_at", { ascending: false });
+      }
 
-    // 2. Fetch real freelancers safely (join with fallback)
-    let talentRes = await supabase
-      .from("freelancer_profiles")
-      .select(`*, users!freelancer_profiles_user_id_fkey (name, avatar_url)`)
-      .order("trust_score", { ascending: false });
+      if (postsRes.data) {
+        const transformedPosts = postsRes.data.map((post: any) => ({
+          id: post.id,
+          clientId: post.client_id,
+          title: post.title,
+          freelancer: {
+            name: post.users?.name || "WRKZ Client",
+            verified: true,
+            avatar: (post.users?.name || "W").charAt(0).toUpperCase(),
+            niche: post.niche || "General",
+          },
+          content: post.description,
+          mediaUrl: post.images?.[0] || null,
+          likes: 0,
+          budgetNum: post.budget || 5000,
+          budget: `₹${(post.budget || 0).toLocaleString()}`,
+          postedAt: new Date(post.created_at).toLocaleDateString(),
+        }));
+        setPosts(transformedPosts);
+      } else if (postsRes.error) {
+        setDbError("Database connection is currently paused or unreachable. Check your Supabase project status.");
+      }
 
-    if (talentRes.error) {
-      talentRes = await supabase
+      // 2. Fetch real freelancers safely (join with fallback)
+      let talentRes = await supabase
         .from("freelancer_profiles")
-        .select("*")
+        .select(`*, users!freelancer_profiles_user_id_fkey (name, avatar_url)`)
         .order("trust_score", { ascending: false });
-    }
 
-    if (talentRes.data) {
-      setFreelancers(talentRes.data);
+      if (talentRes.error) {
+        talentRes = await supabase
+          .from("freelancer_profiles")
+          .select("*")
+          .order("trust_score", { ascending: false });
+      }
+
+      if (talentRes.data) {
+        setFreelancers(talentRes.data);
+      }
+    } catch {
+      setDbError("Supabase project is paused or unreachable (DNS error). Please restore/unpause your Supabase project.");
+    } finally {
+      setIsLoadingFeed(false);
+      setIsLoadingTalent(false);
     }
-    setIsLoadingTalent(false);
   }, [supabase]);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       setUser(data.user);
+    }).catch(() => {
+      setUser(null);
     });
 
     const {
@@ -701,10 +712,15 @@ export default function HomePage() {
                 </AnimatePresence>
               ) : (
                 <div className="bg-white border border-black/10 rounded-3xl p-8 text-center space-y-3">
+                  {dbError && (
+                    <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-[12px] font-medium max-w-lg mx-auto">
+                      {dbError}
+                    </div>
+                  )}
                   <p className="text-[15px] font-semibold text-gray-800">
                     {searchQuery
                       ? `No WRKZ job posts found for "${searchQuery}".`
-                      : "No client job posts created yet."}
+                      : "No client job posts available right now."}
                   </p>
                   <p className="text-[13px] text-gray-500 max-w-md mx-auto">
                     You can post a real Escrow job right now, or apply directly to the verified India & International earning platforms below.

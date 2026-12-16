@@ -33,16 +33,20 @@ export async function login(formData: FormData) {
     return { error: 'Please enter a valid email address (e.g. name@gmail.com).' };
   }
 
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
-  if (error) {
-    return { error: error.message };
+    if (error) {
+      return { error: error.message };
+    }
+
+    await syncPublicUser(supabase, data.user);
+    revalidatePath('/', 'layout');
+    revalidatePath('/profile');
+    return { success: true };
+  } catch {
+    return { error: 'Cannot reach Supabase authentication server. Please verify your Supabase project is active (not paused) and NEXT_PUBLIC_SUPABASE_URL is correct.' };
   }
-
-  await syncPublicUser(supabase, data.user);
-  revalidatePath('/', 'layout');
-  revalidatePath('/profile');
-  return { success: true };
 }
 
 export async function signup(formData: FormData) {
@@ -55,31 +59,35 @@ export async function signup(formData: FormData) {
     return { error: 'Please enter a valid email address (e.g. name@gmail.com).' };
   }
 
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: fullName || email.split('@')[0],
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: fullName || email.split('@')[0],
+        }
       }
+    });
+
+    if (error) {
+      return { error: error.message };
     }
-  });
 
-  if (error) {
-    return { error: error.message };
+    if (data.session && data.user) {
+      await syncPublicUser(supabase, data.user);
+      revalidatePath('/', 'layout');
+      revalidatePath('/profile');
+      return { success: true };
+    }
+
+    return {
+      needsConfirmation: true,
+      message: 'Account created! Please check your email inbox to confirm your link (or disable Email Confirm in Supabase Auth), then Sign In.'
+    };
+  } catch {
+    return { error: 'Cannot reach Supabase authentication server. Please verify your Supabase project is active (not paused) and NEXT_PUBLIC_SUPABASE_URL is correct.' };
   }
-
-  if (data.session && data.user) {
-    await syncPublicUser(supabase, data.user);
-    revalidatePath('/', 'layout');
-    revalidatePath('/profile');
-    return { success: true };
-  }
-
-  return {
-    needsConfirmation: true,
-    message: 'Account created! Please check your email inbox to confirm your link (or disable Email Confirm in Supabase Auth), then Sign In.'
-  };
 }
 
 export async function logout() {
